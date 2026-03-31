@@ -1,0 +1,117 @@
+version: "1.0"
+agent_id: "jira-daily-digest"
+agent_name: "Jira Daily Digest"
+
+tables:
+  result_daily_summary:
+    description: "Daily aggregated counts by status for trend tracking"
+    columns:
+      id:
+        type: uuid
+        primary_key: true
+      run_id:
+        type: uuid
+        required: true
+      computed_at:
+        type: datetime
+        required: true
+      report_date:
+        type: string
+        max_length: 10
+        required: true
+      todo_count:
+        type: integer
+        required: true
+      in_progress_count:
+        type: integer
+        required: true
+      done_count:
+        type: integer
+        required: true
+      total_count:
+        type: integer
+        required: true
+      projects_tracked:
+        type: jsonb
+        required: false
+    conflict_columns: ["report_date"]
+
+  result_ticket_snapshots:
+    description: "Individual ticket details captured daily"
+    columns:
+      id:
+        type: uuid
+        primary_key: true
+      run_id:
+        type: uuid
+        required: true
+      computed_at:
+        type: datetime
+        required: true
+      ticket_id:
+        type: string
+        max_length: 50
+        required: true
+      snapshot_date:
+        type: string
+        max_length: 10
+        required: true
+      title:
+        type: text
+        required: true
+      status:
+        type: string
+        max_length: 100
+        required: true
+      priority:
+        type: string
+        max_length: 50
+        required: false
+      project_key:
+        type: string
+        max_length: 20
+        required: true
+      ticket_url:
+        type: string
+        max_length: 512
+        required: false
+      assignee:
+        type: string
+        max_length: 255
+        required: false
+      updated_at:
+        type: datetime
+        required: false
+    conflict_columns: ["ticket_id", "snapshot_date"]
+
+  result_report_deliveries:
+    description: "Tracks Slack report deliveries"
+    columns:
+      id:
+        type: uuid
+        primary_key: true
+      run_id:
+        type: uuid
+        required: true
+      computed_at:
+        type: datetime
+        required: true
+      report_date:
+        type: string
+        max_length: 10
+        required: true
+      delivered_at:
+        type: datetime
+        required: true
+      delivery_status:
+        type: string
+        max_length: 50
+        required: true
+      tickets_included:
+        type: integer
+        required: false
+      slack_message_ts:
+        type: string
+        max_length: 50
+        required: false
+    conflict_columns: []

@@ -1,0 +1,29 @@
+name: jira-daily-digest
+description: "Fetch Jira tickets and send status report"
+
+steps:
+  - id: provision-database
+    skill: data-writer
+    description: "Provision database schema"
+    action: provision
+    continue_on_error: true
+
+  - id: fetch-tickets
+    skill: jira-ticket-fetcher
+    description: "Fetch assigned Jira tickets"
+    depends_on: [provision-database]
+
+  - id: analyze-status
+    skill: jira-status-analyzer
+    description: "Group tickets by status"
+    depends_on: [fetch-tickets]
+
+  - id: format-report
+    skill: report-formatter
+    description: "Format Slack message"
+    depends_on: [analyze-status]
+
+  - id: send-slack
+    skill: slack-sender
+    description: "Send to Slack DM"
+    depends_on: [format-report]

@@ -1,0 +1,43 @@
+{
+  "name": "jira-daily-digest",
+  "version": "1.0.0",
+  "description": "Daily Jira status report for assigned tickets delivered via Slack DM",
+  "agent_metadata": {
+    "agent_name": "Jira Daily Digest",
+    "agent_id": "jira-daily-digest",
+    "avatar": "📋",
+    "tone": "Professional and concise",
+    "domain": "Project Management & Productivity",
+    "primary_users": "Individual developers and team leads tracking their Jira workload",
+    "automation_type": "data_pipeline",
+    "schedule_description": "Daily at 9:00 AM UTC",
+    "cron_expression": "0 9 * * *"
+  },
+  "skills": [
+    "data-writer",
+    "jira-ticket-fetcher",
+    "jira-status-analyzer",
+    "report-formatter",
+    "slack-sender"
+  ],
+  "workflows": {
+    "main": "workflows/main.yaml"
+  },
+  "cron": {
+    "daily-digest": "cron/daily-digest.json"
+  },
+  "env": {
+    "required": [
+      "JIRA_URL",
+      "JIRA_EMAIL",
+      "JIRA_API_TOKEN",
+      "JIRA_USER_EMAIL",
+      "SLACK_BOT_TOKEN"
+    ],
+    "optional": [
+      "PG_CONNECTION_STRING",
+      "ORG_ID",
+      "AGENT_ID"
+    ]
+  }
+}
