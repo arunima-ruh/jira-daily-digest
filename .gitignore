@@ -1,10 +1,6 @@
 .env
-*.env.local
+*.pyc
 __pycache__/
-*.py[cod]
-.venv/
-venv/
-*.log
-logs/
-/tmp/
 .DS_Store
+/tmp/
+*.log

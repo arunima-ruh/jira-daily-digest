@@ -1,18 +1,8 @@
 {
   "name": "daily-digest",
-  "schedule": {
-    "kind": "cron",
-    "expr": "0 9 * * *",
-    "tz": "UTC"
-  },
-  "payload": {
-    "kind": "agentTurn",
-    "message": "Run the daily Jira digest workflow",
-    "timeoutSeconds": 300
-  },
-  "delivery": {
-    "mode": "none"
-  },
-  "sessionTarget": "isolated",
+  "description": "Daily Jira status report at 10 AM IST",
+  "schedule": "30 4 * * *",
+  "timezone": "UTC",
+  "workflow": "main",
   "enabled": true
 }

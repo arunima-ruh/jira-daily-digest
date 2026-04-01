@@ -1,29 +1,48 @@
 name: jira-daily-digest
-description: "Fetch Jira tickets and send status report"
+description: Daily Jira status report for ES project tickets
+
+env:
+  RUN_ID: "{{ workflow.run_id }}"
+  PROJECT_ROOT: "{{ workspace.root }}"
 
 steps:
-  - id: provision-database
+  - id: provision-db
+    name: Provision Database
     skill: data-writer
-    description: "Provision database schema"
-    action: provision
+    command: "python3 ${PROJECT_ROOT}/scripts/data_writer.py provision"
     continue_on_error: true
+    description: "Create schema and tables (idempotent)"
 
   - id: fetch-tickets
+    name: Fetch Jira Tickets
     skill: jira-ticket-fetcher
-    description: "Fetch assigned Jira tickets"
-    depends_on: [provision-database]
+    depends_on: []
+    description: "Fetch tickets from Jira REST API (project ES, assigned to JIRA_EMAIL)"
 
   - id: analyze-status
-    skill: jira-status-analyzer
-    description: "Group tickets by status"
-    depends_on: [fetch-tickets]
+    name: Analyze Status
+    skill: ticket-status-analyzer
+    depends_on:
+      - fetch-tickets
+      - provision-db
+    description: "Group tickets by status and write to database"
 
   - id: format-report
+    name: Format Report
     skill: report-formatter
-    description: "Format Slack message"
-    depends_on: [analyze-status]
+    depends_on:
+      - analyze-status
+    description: "Format tickets into Slack-friendly markdown"
 
   - id: send-slack
-    skill: slack-sender
-    description: "Send to Slack DM"
-    depends_on: [format-report]
+    name: Send to Slack
+    type: native-tool
+    tool: message
+    depends_on:
+      - format-report
+    config:
+      action: send
+      channel: slack
+      target: "@me"
+      message_file: "/tmp/slack_message_${RUN_ID}.txt"
+    description: "Send formatted report via Slack DM"

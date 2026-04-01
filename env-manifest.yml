@@ -1,0 +1,70 @@
+version: "1.0"
+agent_id: "jira-daily-digest"
+agent_name: "Jira Daily Digest"
+
+categories:
+  - category: "connector"
+    label: "Connectors"
+    groups:
+      - name: "Jira"
+        icon: "📋"
+        description: "Jira Cloud API for ticket data"
+        vars:
+          - key: JIRA_URL
+            label: "Jira URL"
+            required: true
+            secret: false
+            placeholder: "https://yourcompany.atlassian.net"
+            help: "Your Jira instance URL"
+          - key: JIRA_EMAIL
+            label: "Jira Email"
+            required: true
+            secret: false
+            placeholder: "you@example.com"
+            help: "Your Jira account email"
+          - key: JIRA_API_TOKEN
+            label: "API Token"
+            required: true
+            secret: true
+            help: "Generate at https://id.atlassian.com/manage-profile/security/api-tokens"
+
+  - category: "channel"
+    label: "Channels"
+    groups:
+      - name: "Slack"
+        icon: "📱"
+        description: "Daily digest delivery via Slack DM"
+        vars:
+          - key: SLACK_BOT_TOKEN
+            label: "Bot Token"
+            required: true
+            secret: true
+            placeholder: "xoxb-..."
+            help: "Get from Slack app settings (OAuth & Permissions > Bot User OAuth Token)"
+
+  - category: "infrastructure"
+    label: "Infrastructure"
+    groups:
+      - name: "Database"
+        icon: "🗄️"
+        description: "PostgreSQL for result storage (optional — agent works without it)"
+        vars:
+          - key: PG_CONNECTION_STRING
+            label: "Connection String"
+            required: false
+            secret: true
+            placeholder: "postgresql://user:pass@host:5432/dbname"
+            help: "PostgreSQL connection string. Leave empty to skip database writes."
+          - key: ORG_ID
+            label: "Organisation ID"
+            required: false
+            secret: false
+            default: "default"
+            help: "Used for schema namespacing"
+          - key: AGENT_ID
+            label: "Agent ID"
+            required: false
+            secret: false
+            auto_fill: true
+            default: "jira-daily-digest"
+            help: "Used for schema namespacing"

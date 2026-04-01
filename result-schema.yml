@@ -1,117 +1,94 @@
 version: "1.0"
-agent_id: "jira-daily-digest"
-agent_name: "Jira Daily Digest"
+agent_id: jira-daily-digest
+agent_name: Jira Daily Digest
 
 tables:
   result_daily_summary:
-    description: "Daily aggregated counts by status for trend tracking"
+    description: "Daily snapshot of ticket counts grouped by status"
+    write_mode: upsert
     columns:
-      id:
-        type: uuid
-        primary_key: true
-      run_id:
-        type: uuid
-        required: true
-      computed_at:
-        type: datetime
-        required: true
       report_date:
         type: string
         max_length: 10
         required: true
-      todo_count:
-        type: integer
-        required: true
-      in_progress_count:
-        type: integer
-        required: true
-      done_count:
-        type: integer
-        required: true
-      total_count:
-        type: integer
-        required: true
-      projects_tracked:
-        type: jsonb
-        required: false
-    conflict_columns: ["report_date"]
-
-  result_ticket_snapshots:
-    description: "Individual ticket details captured daily"
-    columns:
-      id:
-        type: uuid
-        primary_key: true
-      run_id:
-        type: uuid
-        required: true
-      computed_at:
-        type: datetime
-        required: true
-      ticket_id:
-        type: string
-        max_length: 50
-        required: true
-      snapshot_date:
-        type: string
-        max_length: 10
-        required: true
-      title:
-        type: text
-        required: true
-      status:
-        type: string
-        max_length: 100
-        required: true
-      priority:
-        type: string
-        max_length: 50
-        required: false
+        description: "Date of the report (YYYY-MM-DD)"
       project_key:
         type: string
         max_length: 20
         required: true
-      ticket_url:
-        type: string
-        max_length: 512
-        required: false
-      assignee:
+        description: "Jira project key (ES)"
+      assignee_email:
         type: string
         max_length: 255
-        required: false
-      updated_at:
-        type: datetime
-        required: false
-    conflict_columns: ["ticket_id", "snapshot_date"]
+        required: true
+        description: "Email of the ticket assignee"
+      todo_count:
+        type: integer
+        required: true
+        description: "Number of tickets in To Do status"
+      in_progress_count:
+        type: integer
+        required: true
+        description: "Number of tickets in In Progress status"
+      in_review_count:
+        type: integer
+        required: true
+        description: "Number of tickets in review/code review status"
+      done_count:
+        type: integer
+        required: true
+        description: "Number of tickets in Done status"
+      blocked_count:
+        type: integer
+        required: true
+        description: "Number of blocked tickets"
+      total_count:
+        type: integer
+        required: true
+        description: "Total number of tickets"
+    conflict_columns:
+      - report_date
+      - project_key
+      - assignee_email
 
-  result_report_deliveries:
-    description: "Tracks Slack report deliveries"
+  result_ticket_details:
+    description: "Individual ticket details for drill-down analysis"
+    write_mode: upsert
     columns:
-      id:
-        type: uuid
-        primary_key: true
-      run_id:
-        type: uuid
+      ticket_key:
+        type: string
+        max_length: 50
         required: true
-      computed_at:
-        type: datetime
-        required: true
+        description: "Jira ticket key (e.g., ES-123)"
       report_date:
         type: string
         max_length: 10
         required: true
-      delivered_at:
-        type: datetime
+        description: "Date this snapshot was taken"
+      title:
+        type: text
         required: true
-      delivery_status:
+        description: "Ticket title/summary"
+      status:
+        type: string
+        max_length: 100
+        required: true
+        description: "Current status"
+      priority:
         type: string
         max_length: 50
-        required: true
-      tickets_included:
-        type: integer
         required: false
-      slack_message_ts:
+        description: "Ticket priority"
+      assignee_email:
         type: string
-        max_length: 50
+        max_length: 255
         required: false
-    conflict_columns: []
+        description: "Assigned user email"
+      ticket_url:
+        type: string
+        max_length: 500
+        required: true
+        description: "Direct link to ticket"
+    conflict_columns:
+      - ticket_key
+      - report_date
